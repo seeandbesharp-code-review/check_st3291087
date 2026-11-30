@@ -22,7 +22,7 @@ namespace WebApi.Controllers
         IPassService passService;
         IConfiguration configuration;
         private readonly ILogger<UsersController> logger;
-        public UsersController(IUserService userService, IConfiguration configuration, ILogger<UsersController> logger)
+        public UsersController(IUserService userService, IConfiguration configuration, ILogger<UsersController> logger,IPassService passService)
         {
             this.userService = userService;
             this.passService = passService;
@@ -60,7 +60,7 @@ namespace WebApi.Controllers
             logger.LogInformation($"new user singing-\n his name: {user.FirstName} {user.LastName}, his email: {user.Email}, his password: {user.Password}");
             int StrengthOfPassword = passService.Post(user.Password);
             if (StrengthOfPassword < configuration.GetValue<int>("PasswordString", 3))
-                return BadRequest();
+                return BadRequest("not a strong password");
 
             await userService.Post(user);
 

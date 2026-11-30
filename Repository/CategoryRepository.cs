@@ -17,5 +17,9 @@ namespace Repository
         {
             return await db.Categories.ToListAsync();
         }
+        public async Task<Category> Get(int id)
+        {
+            return await db.Categories.FindAsync(id);
+        }
     }
 }

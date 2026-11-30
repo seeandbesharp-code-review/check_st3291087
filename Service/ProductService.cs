@@ -13,11 +13,12 @@ namespace Service
         {
             this.ProductRepository = ProductRepository;
         }
-      
-        public async Task<(List<Product> Items, int TotalCount)> Get(int positon, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
+
+
+        public async Task<IEnumerable<Product>> Get(string? name, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
         {
 
-            return await ProductRepository.Get( positon,skip,desc, minPrice,  maxPrice,  categoryIds);
+            return await ProductRepository.Get(name, desc, minPrice,  maxPrice,  categoryIds);
         }
     }
 }
