@@ -1,4 +1,5 @@
-﻿using Entity;
+﻿using DTO;
+using Entity;
 using Entity.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,9 +36,9 @@ namespace Repository
             return user;
         }
 
-        public async Task<User> Post(loguser userlogin)
+        public async Task<User> Post(UserloginDTO UserloginDTO)
         {
-            return await _dbContext.Users.Where(user => user.Email == userlogin.Email && user.Password == userlogin.Password).FirstOrDefaultAsync();
+            return await _dbContext.Users.Where(user => user.Email == UserloginDTO.Email && UserloginDTO.Password == UserloginDTO.Password).FirstOrDefaultAsync();
             
 
         }

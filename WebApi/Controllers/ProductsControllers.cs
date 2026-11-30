@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using DTO;
+using Entity;
 using Entity.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,45 +18,27 @@ namespace WebApi.Controllers
     public class ProductsControllers : ControllerBase
     {
         IProductService productService;
-        public ProductsControllers(IProductService productService)
+        IMapper _mapper;
+        public ProductsControllers(IProductService productService, IMapper mapper)
         {
             this.productService = productService;
+            this._mapper = mapper;
         }
         // GET: api/<ProductsControllers>
         [HttpGet]
 
 
-        public async Task<ActionResult<IEnumerable<Product>>> Get(string? name, string? desc, int? minPrice, int? maxPrice,[FromQuery] int?[] categoryIds)
+        public async Task<ActionResult<IEnumerable<ProductDTO>>> Get(string? name, string? desc, int? minPrice, int? maxPrice,[FromQuery] int?[] categoryIds)
         {
-            IEnumerable < Product > products = await productService.Get(name, desc, minPrice, maxPrice, categoryIds);
+
+            IEnumerable<Product> products = await productService.Get(name, desc, minPrice, maxPrice, categoryIds);
+            IEnumerable<ProductDTO> ProductDTO = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductDTO>>(products);
+
 
             return products == null ? NoContent() : Ok(products);
 
         }
 
-        // GET api/<ProductsControllers>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "";
-        }
-
-        // POST api/<ProductsControllers>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
-
-        // PUT api/<ProductsControllers>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<ProductsControllers>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+        
     }
 }

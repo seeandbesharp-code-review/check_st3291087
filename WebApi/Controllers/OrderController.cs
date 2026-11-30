@@ -1,4 +1,6 @@
-﻿using Entity.Models;
+﻿using AutoMapper;
+using DTO;
+using Entity.Models;
 using Microsoft.AspNetCore.Mvc;
 using Service;
 
@@ -11,43 +13,39 @@ namespace WebApi.Controllers
     public class OrderController : ControllerBase
     {
         IOrderService OrderService;
-        public OrderController(IOrderService OrderService)
+        IMapper _mapper;
+        public OrderController(IOrderService OrderService, IMapper mapper)
         {
             this.OrderService = OrderService;
+            this._mapper = mapper;
         }
-        // GET: api/<OrderController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
+
 
         // GET api/<OrderController>/5
         [HttpGet("{id}")]
-        public async Task<Order> Get(int id)
+        public async Task<OrderResDTO> Get(int id)
         {
-            return await OrderService.Get(id);
+            Order order= await OrderService.Get(id);
+            OrderResDTO OrderResDTO = _mapper.Map<Order, OrderResDTO>(order);
+            return OrderResDTO;
+
         }
 
         // POST api/<OrderController>
         [HttpPost]
-        public async Task<ActionResult<Order>> Post([FromBody] Order order)
+        public async Task<ActionResult<OrderResDTO>> Post([FromBody] OrderReqDTO orderReqDTO)
         {
-            await OrderService.Post(order);
 
-            return CreatedAtAction(nameof(Get), new { id = order.Id }, order);
+            Order order = _mapper.Map<OrderReqDTO, Order>(orderReqDTO);
+
+            await OrderService.Post(order);
+            OrderResDTO userDTOResponse = _mapper.Map<Order, OrderResDTO>(order);
+
+
+            return CreatedAtAction(nameof(Get), new { id = userDTOResponse.Id }, userDTOResponse);
         }
 
         // PUT api/<OrderController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<OrderController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+       
     }
 }

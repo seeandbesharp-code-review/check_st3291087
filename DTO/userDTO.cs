@@ -1,10 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace DTO
 {
-    internal class userDTO
-    {
-    }
+    
+    public record UserDTOResponse(int id,string FirstName,string LastName, string Email);
+    public record UserDTORequest([Required] string FirstName, [Required] string LastName, [Required] string Email, [EmailAddress] string Password);
+    public record UserloginDTO(
+    [Required]
+    [EmailAddress]
+    string Email, 
+
+    [Required]
+
+    string Password
+    );
+
+
 }

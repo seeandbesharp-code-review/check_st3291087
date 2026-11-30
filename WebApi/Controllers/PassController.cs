@@ -16,22 +16,7 @@ namespace WebApi.Controllers
         {
             this.passService = passService;
         }
-        // GET: api/<PassController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<PassController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
-
-        // POST api/<PassController>
-        [HttpPost]
+       
       
 
         [HttpPost("ValidPass")]
@@ -39,16 +24,7 @@ namespace WebApi.Controllers
         {
             return Ok(passService.Post(pass));
         }
-        // PUT api/<PassController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<PassController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+       
+    
     }
 }

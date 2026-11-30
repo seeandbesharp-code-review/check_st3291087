@@ -1,12 +1,12 @@
 ﻿using Entity;
 using Entity.Models;
-
+using DTO;
 namespace Repository
 {
     public interface IUserRepository
     {
         Task<User> Get(int id);
-        Task<User> Post(loguser loginDetails);
+        Task<User> Post(UserloginDTO UserloginDTO);
         Task<User> Post(User user);
         Task Put(int id, User userToUpdate);
     }

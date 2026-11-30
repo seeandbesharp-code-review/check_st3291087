@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using DTO;
+using Entity;
 using Entity.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -21,32 +23,31 @@ namespace WebApi.Controllers
         IUserService userService;
         IPassService passService;
         IConfiguration configuration;
+        IMapper _mapper;
         private readonly ILogger<UsersController> logger;
-        public UsersController(IUserService userService, IConfiguration configuration, ILogger<UsersController> logger,IPassService passService)
+        public UsersController(IUserService userService, IConfiguration configuration, ILogger<UsersController> logger,IPassService passService,IMapper mapper)
         {
             this.userService = userService;
             this.passService = passService;
             this.configuration = configuration;
             this.logger = logger;
+            this._mapper= mapper;
             logger.LogInformation("user enter");
         }
        
 
         [HttpGet]
-        public IEnumerable<string> Get()
-        {
-           
-            return new string[] { "value1", "value2" };
-        }
+       
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserDTOResponse>> Get(int id)
         {
 
             User user= await userService.Get(id);
+            UserDTOResponse userDTOResponse=_mapper.Map<User,UserDTOResponse>(user);
                     if (user!=null)
-                        return Ok(user);
+                        return Ok(userDTOResponse);
             else return NotFound();
      
            
@@ -55,44 +56,46 @@ namespace WebApi.Controllers
     
         // POST api/<UsersController>
         [HttpPost]
-        public async Task<ActionResult<User>> Post([FromBody] User user)
+        public async Task<ActionResult<UserDTORequest>> Post([FromBody] UserDTORequest userDTORequest)
         {
-            logger.LogInformation($"new user singing-\n his name: {user.FirstName} {user.LastName}, his email: {user.Email}, his password: {user.Password}");
-            int StrengthOfPassword = passService.Post(user.Password);
+            logger.LogInformation($"new user singing-\n his name: {userDTORequest.FirstName} {userDTORequest.LastName}, his email: {userDTORequest.Email}, his password: {userDTORequest.Password}");
+            int StrengthOfPassword = passService.Post(userDTORequest.Password);
             if (StrengthOfPassword < configuration.GetValue<int>("PasswordString", 3))
                 return BadRequest("not a strong password");
+            User user = _mapper.Map<UserDTORequest,User>(userDTORequest);
+            UserDTOResponse userDTOResponse = _mapper.Map<User, UserDTOResponse>(user);
 
             await userService.Post(user);
 
-            return CreatedAtAction(nameof(Get), new {id=user.Id},user);
+            return CreatedAtAction(nameof(Get), new {id= userDTOResponse.id}, userDTOResponse);
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<User>> Post([FromBody] loguser loginDetails)
+        public async Task<ActionResult<User>> Post([FromBody] UserloginDTO UserloginDTO)
         {
-            User user = await userService.Post(loginDetails);
+            User user =await userService.Post(UserloginDTO);
+            UserDTOResponse UserDTOResponse=_mapper.Map<User, UserDTOResponse>(user);
             if (user != null)
-                return Ok(user);
+                return Ok(UserDTOResponse);
             else return NoContent();
         }
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public async Task<ActionResult> Put(int id, [FromBody] User userToUpdate)
+        public async Task<ActionResult> Put(int id, [FromBody] UserDTORequest userToUpdate)
         {
 
             int strenghOfPassword = passService.Post(userToUpdate.Password);
             if (strenghOfPassword < 3)
                 return BadRequest();
-           await userService.Put(id,userToUpdate);
+            User user = _mapper.Map<UserDTORequest, User>(userToUpdate);
+
+            await userService.Put(id, user);
             return Ok();
         }
 
-        // DELETE api/<UsersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+   
+        
 
     }
 }

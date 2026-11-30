@@ -1,4 +1,5 @@
 ﻿
+using DTO;
 using Entity;
 using Entity.Models;
 using Repository;
@@ -25,9 +26,9 @@ namespace Service
         {
             return await userRepository.Post(user);
         }
-        public async Task<User> Post(loguser loginDetails)
+        public async Task<User> Post(UserloginDTO UserloginDTO)
         {
-            return await userRepository.Post(loginDetails);
+            return await userRepository.Post(UserloginDTO);
         }
         public async Task Put(int id, User userToUpdate)
         {
